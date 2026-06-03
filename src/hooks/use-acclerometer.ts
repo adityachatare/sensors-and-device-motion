@@ -8,12 +8,19 @@ export function useAccelerometer() {
   const [z, setZ] = useState(0);
 
   useEffect(() => {
-    let subscription;
-    async () => {
+    let subscription: { remove: () => void } | undefined;
+    (async () => {
       const isAvailable = await Accelerometer.isAvailableAsync();
       setAvailable(isAvailable);
       if (!isAvailable) return;
       Accelerometer.setUpdateInterval(100);
-    };
+      subscription = Accelerometer.addListener((data) => {
+        setX(data.x);
+        setY(data.y);
+        setZ(data.z);
+      });
+    })();
+    return () => subscription?.remove();
   }, []);
+  return { available, x, y, z };
 }
